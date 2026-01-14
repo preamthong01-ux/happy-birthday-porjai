@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday 🎉</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #fff;
+    text-align: center;
+    overflow: hidden;
+}
+
+.card {
+    background: rgba(0,0,0,0.3);
+    padding: 30px;
+    border-radius: 20px;
+    width: 330px;
+    z-index: 2;
+}
+
+h1 {
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* เค้ก */
+.cake {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    background: #ffb347;
+    border-radius: 50%;
+    margin: 25px auto;
+    cursor: pointer;
+    box-shadow: inset 0 -10px #e6952a;
+}
+
+.icing {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 200px;
+    height: 200px;
+    background: #ffcccb;
+    border-radius: 50%;
+}
+
+/* เทียน */
+.candle {
+    position: absolute;
+    width: 10px;
+    height: 32px;
+    background: white;
+    border-radius: 3px;
+}
+
+.flame {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 15px;
+    background: orange;
+    border-radius: 50%;
+    animation: flicker 0.3s infinite alternate;
+}
+
+@keyframes flicker {
+    from { transform: translateX(-50%) scale(1); }
+    to { transform: translateX(-50%) scale(1.2); }
+}
+
+/* ลูกโป่ง */
+.balloon {
+    position: absolute;
+    bottom: -50px;
+    font-size: 2em;
+    animation: floatUp 10s linear infinite;
+}
+
+@keyframes floatUp {
+    from { transform: translateY(0); }
+    to { transform: translateY(-120vh); }
+}
+
+/* พลุ */
+.firework {
+    position: absolute;
+    font-size: 2em;
+    animation: explode 1s ease-out forwards;
+}
+
+@keyframes explode {
+    from { transform: scale(0); opacity: 1; }
+    to { transform: scale(2); opacity: 0; }
+}
+
+/* Overlay */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    cursor: pointer;
+}
+
+/* Make a Wish */
+#wishText {
+    font-size: 3em;
+    color: #ffeb3b;
+    animation: zoomIn 1s ease forwards, glow 1.5s infinite alternate;
+}
+
+/* คำอวยพร */
+#greetingText {
+    font-size: 2.2em;
+    color: #fff;
+    max-width: 80%;
+    animation: fadeUp 1.5s ease forwards;
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px #ffeb3b; }
+    to { text-shadow: 0 0 25px #ff4081; }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🎉 Happy Birthday 🎉</h1>
+    <p>สุขสันต์วันเกิด</p>
+    <p><strong>🎂 พอใจ PorJai 🎂</strong></p>
+
+    <div class="cake" onclick="cakeClick()">
+        <div class="icing"></div>
+    </div>
+
+    <p>👉 คลิกเค้กเพื่อโต้ตอบ</p>
+</div>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay" onclick="overlayClick()">
+    <div id="overlayContent"></div>
+</div>
+
+<!-- เสียง -->
+<audio id="candleSound" src="candle.mp3"></audio>
+<audio id="cheerSound" src="cheer.mp3"></audio>
+<audio id="blowSound" src="blow.mp3"></audio>
+<audio id="birthdayMusic" src="happybirthday.mp3" loop></audio>
+
+<script>
+let candleCount = 0;
+const maxCandles = 17;
+const center = 110;
+const radius = 85;
+
+const overlay = document.getElementById("overlay");
+const overlayContent = document.getElementById("overlayContent");
+
+const candleSound = document.getElementById("candleSound");
+const cheerSound  = document.getElementById("cheerSound");
+const blowSound   = document.getElementById("blowSound");
+const birthdayMusic = document.getElementById("birthdayMusic");
+
+let stage = "lighting";
+// lighting → cheer → blow → wish → greeting → done
+
+function cakeClick() {
+
+    if (stage === "lighting") {
+        candleSound.currentTime = 0;
+        candleSound.play();
+
+        const angle = (2 * Math.PI / maxCandles) * candleCount;
+        const candle = document.createElement("div");
+        candle.className = "candle";
+        candle.style.left = center + radius * Math.cos(angle) - 5 + "px";
+        candle.style.top  = center + radius * Math.sin(angle) - 32 + "px";
+
+        const flame = document.createElement("div");
+        flame.className = "flame";
+        candle.appendChild(flame);
+        document.querySelector(".cake").appendChild(candle);
+
+        candleCount++;
+        if (candleCount === maxCandles) stage = "cheer";
+        return;
+    }
+
+    if (stage === "cheer") {
+        cheerSound.currentTime = 0;
+        cheerSound.play();
+        launchFireworks();
+        stage = "blow";
+        return;
+    }
+
+    if (stage === "blow") {
+        blowSound.currentTime = 0;
+        blowSound.play();
+        document.querySelectorAll(".flame").forEach(f => f.remove());
+        stage = "wish";
+        return;
+    }
+
+    if (stage === "wish") {
+        overlay.style.display = "flex";
+        overlayContent.innerHTML = `<div id="wishText">Make a Wish 💖</div>`;
+        birthdayMusic.currentTime = 0;
+        birthdayMusic.play();
+        stage = "greeting";
+    }
+}
+
+function overlayClick() {
+    if (stage === "greeting") {
+        overlayContent.innerHTML = `
+            <div id="greetingText">
+                ขอให้ปีนี้เต็มไปด้วยรอยยิ้ม<br>
+                สมหวังในทุกสิ่งที่ตั้งใจ<br>
+                และมีความสุขมาก ๆ นะ 💖🎂
+            </div>`;
+        stage = "done";
+    }
+}
+
+/* ลูกโป่ง */
+const balloons = ["🎈","🎉","🎂","💖","✨"];
+setInterval(() => {
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.innerText = balloons[Math.floor(Math.random()*balloons.length)];
+    b.style.left = Math.random()*100 + "vw";
+    b.style.animationDuration = 6 + Math.random()*5 + "s";
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),11000);
+}, 800);
+
+/* พลุ */
+function launchFireworks() {
+    for (let i = 0; i < 20; i++) {
+        const f = document.createElement("div");
+        f.className = "firework";
+        f.innerText = "🎆";
+        f.style.left = Math.random()*100 + "vw";
+        f.style.top = Math.random()*50 + "vh";
+        document.body.appendChild(f);
+        setTimeout(()=>f.remove(),1000);
+    }
+}
+</script>
+
+</body>
+</html>
